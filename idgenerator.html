@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>JS ID Card Generator</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: #f1f5ff;
+        color: #25304a;
+      }
+
+      header {
+        background: white;
+        padding: 16px 7%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 3px 15px #0000000d;
+      }
+
+      .logo {
+        background: #5555d9;
+        color: white;
+        padding: 11px 15px;
+        border-radius: 10px;
+        font-weight: bold;
+        font-size: 20px;
+      }
+
+      header h2 {
+        color: #4545b9;
+        font-size: 21px;
+      }
+
+      .home {
+        text-decoration: none;
+        color: #5555c9;
+        font-weight: bold;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: start;
+      }
+
+      .form-box,
+      .preview-box {
+        background: white;
+        padding: 25px;
+        border-radius: 18px;
+        box-shadow: 0 5px 25px #33415512;
+      }
+
+      h3 {
+        margin-bottom: 20px;
+        color: #4546b9;
+      }
+
+      label {
+        display: block;
+        margin: 13px 0 7px;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #dce1f0;
+        border-radius: 9px;
+        outline: none;
+        font-size: 14px;
+        background: #fafbff;
+      }
+
+      input:focus {
+        border-color: #6366f1;
+      }
+
+      button {
+        border: none;
+        padding: 13px 18px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .generate {
+        width: 100%;
+        margin-top: 22px;
+        background: #5555db;
+        color: white;
+      }
+
+      /* ID CARD */
+
+      .id-card {
+        width: 340px;
+        max-width: 100%;
+        margin: 10px auto;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e5e7ef;
+        box-shadow: 0 8px 25px #00000016;
+        text-align: center;
+        height:500px;
+      }
+
+      /* HEADER */
+
+      .card-header {
+        background: linear-gradient(135deg, #2763b6, #5896e8);
+        color: white;
+        min-height: 115px;
+        padding: 20px 15px 52px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card-header h2 {
+        font-size: 19px;
+        line-height: 1.4;
+        margin-bottom: 6px;
+        overflow-wrap: anywhere;
+      }
+
+      .card-header p {
+        font-size: 10px;
+        letter-spacing: 1px;
+      }
+
+      /* PROFILE */
+
+      .profile {
+        width: 92px;
+        height: 92px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid white;
+        background: #e8eaff;
+        display: block;
+        margin: -46px auto 0;
+        position: relative;
+        z-index: 2;
+      }
+
+      .card-content {
+        padding: 8px 23px 12px;
+      }
+
+      .card-content h2 {
+        color: #343c80;
+        font-size: 20px;
+        margin: 5px 0;
+        overflow-wrap: anywhere;
+      }
+
+      .designation {
+        color: #777;
+        font-size: 12px;
+        margin-bottom: 7px;
+      }
+
+      .profession {
+        display: inline-block;
+        background: #e9efff;
+        color: #315eaf;
+        padding: 6px 17px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: bold;
+        margin-bottom: 12px;
+      }
+
+      /* DETAILS */
+
+      .details {
+        text-align: left;
+        border-top: 1px solid #e9eaf0;
+        padding-top: 8px;
+      }
+
+      .details div {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+        margin: 10px 0;
+      }
+
+      .details span:first-child {
+        color: #777;
+      }
+
+      .details span:last-child {
+        color: #303958;
+        font-weight: bold;
+        text-align: right;
+        overflow-wrap: anywhere;
+      }
+
+      /* LONG BARCODE */
+
+      .barcode-section {
+        width: 100%;
+        margin: 12px auto 5px;
+        padding: 0 4px;
+        text-align: center;
+      }
+
+      #barcode {
+        width: 100%;
+        height: 55px;
+        display: block;
+        margin: 8px auto 0;
+      }
+
+      .barcode-section p {
+        font-size: 9px;
+        color: #777;
+        margin-top: 3px;
+        letter-spacing: 1px;
+      }
+
+      .card-footer {
+        background: #edf2ff;
+        color: #315eaf;
+        text-align: center;
+        padding: 18px;
+        font-size: 10px;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+      }
+
+      /* BUTTONS */
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .download {
+        flex: 1;
+        background: #159b75;
+        color: white;
+      }
+
+      .reset {
+        background: #e9edf8;
+        color: #414b63;
+      }
+
+      .note {
+        text-align: center;
+        font-size: 12px;
+        color: #8991a4;
+        margin-top: 15px;
+      }
+
+      @media (max-width: 750px) {
+        .container {
+          grid-template-columns: 1fr;
+          margin: 12px auto;
+        }
+
+        header {
+          padding: 15px 5%;
+        }
+
+        header h2 {
+          font-size: 17px;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .id-card {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="logo">JS</div>
+      <h2>ID Card Generator</h2>
+      <a href="index.html" class="home">⌂ Home</a>
+    </header>
+
+    <div class="container">
+      <!-- FORM -->
+
+      <div class="form-box">
+        <h3>✦ Enter Your Details</h3>
+
+        <label>Organization Name</label>
+        <input id="organization" placeholder="College / Company Name" />
+
+        <label>Profession</label>
+        <input id="profession" placeholder="Student / Faculty / Professor" />
+
+        <label>Full Name</label>
+        <input id="name" placeholder="Enter Full Name" />
+
+        <label>ID Number</label>
+        <input id="id" placeholder="Enter ID Number" />
+
+        <label>Course / Designation</label>
+        <input id="course" placeholder="B.Tech / Professor" />
+
+        <label>Department</label>
+        <input id="department" placeholder="Computer Science" />
+
+        <label>Phone Number</label>
+        <input id="phone" type="tel" placeholder="Enter Phone Number" />
+
+        <label>Date of Birth</label>
+        <input id="dob" type="date" />
+
+        <label>Upload Profile Photo</label>
+        <input type="file" id="photo" accept="image/*" />
+
+        <button class="generate" onclick="generateCard()">
+          Generate ID Card
+        </button>
+      </div>
+
+      <!-- PREVIEW -->
+
+      <div class="preview-box">
+        <h3>✦ ID Card Preview</h3>
+
+        <div class="id-card" id="idCard">
+          <div class="card-header">
+            <h2 id="showOrg">YOUR ORGANIZATION</h2>
+            <p>OFFICIAL IDENTIFICATION</p>
+          </div>
+
+          <img
+            id="showPhoto"
+            class="profile"
+            src="https://placehold.co/200x200/e8eaff/5555cc?text=PHOTO"
+            crossorigin="anonymous"
+            alt="Profile Photo"
+          />
+
+          <div class="card-content">
+            <h2 id="showName">Your Name</h2>
+
+            <p class="designation" id="showCourse">Course / Designation</p>
+
+            <span class="profession" id="showProfession"> PROFESSION </span>
+
+            <div class="details">
+              <div>
+                <span>ID Number</span>
+                <span id="showId">JS001</span>
+              </div>
+
+              <div>
+                <span>Department</span>
+                <span id="showDepartment">Not Set</span>
+              </div>
+
+              <div>
+                <span>Phone</span>
+                <span id="showPhone">Not Set</span>
+              </div>
+
+              <div>
+                <span>Date of Birth</span>
+                <span id="showDOB">Not Set</span>
+              </div>
+            </div>
+
+            <div class="barcode-section">
+              <svg id="barcode"></svg>
+              <p>SCAN / READ BARCODE</p>
+            </div>
+          </div>
+
+          <div class="card-footer">IDENTITY CARD</div>
+        </div>
+
+        <div class="actions">
+          <button class="download" onclick="downloadCard()">
+            ↓ Download PNG
+          </button>
+
+          <button class="reset" onclick="resetForm()">↻ Reset</button>
+        </div>
+
+        <p class="note">Preview your ID card before downloading.</p>
+      </div>
+    </div>
+
+    <script>
+      /* UPDATE CARD */
+
+      function generateCard() {
+        const get = (id) => document.getElementById(id).value.trim();
+
+        const values = {
+          showOrg: get("organization") || "YOUR ORGANIZATION",
+          showName: get("name") || "Your Name",
+          showCourse: get("course") || "Course / Designation",
+          showProfession: get("profession") || "Profession",
+          showId: get("id") || "JS001",
+          showDepartment: get("department") || "Not Set",
+          showPhone: get("phone") || "Not Set",
+        };
+
+        Object.entries(values).forEach(([id, value]) => {
+          document.getElementById(id).textContent = value;
+        });
+
+        const dob = get("dob");
+
+        document.getElementById("showDOB").textContent = dob
+          ? new Date(dob + "T00:00:00").toLocaleDateString("en-IN")
+          : "Not Set";
+
+        generateBarcode();
+      }
+
+      /* BARCODE GENERATOR */
+
+      function generateBarcode() {
+        const get = (id) => document.getElementById(id).value.trim();
+
+        const details = [
+          "ORGANIZATION: " + (get("organization") || "Not Set"),
+          "NAME: " + (get("name") || "Not Set"),
+          "ID: " + (get("id") || "Not Set"),
+          "PROFESSION: " + (get("profession") || "Not Set"),
+          "COURSE: " + (get("course") || "Not Set"),
+          "DEPARTMENT: " + (get("department") || "Not Set"),
+          "PHONE: " + (get("phone") || "Not Set"),
+          "DOB: " + (get("dob") || "Not Set"),
+        ].join(" | ");
+
+        const barcode = document.getElementById("barcode");
+
+        barcode.innerHTML = "";
+
+        try {
+          JsBarcode(barcode, details, {
+            format: "CODE128",
+            width: 0.4,
+            height: 48,
+            displayValue: false,
+            margin: 2,
+            background: "#ffffff",
+            lineColor: "#111111",
+          });
+        } catch (error) {
+          console.error(error);
+        }
+      }
+
+      /* PHOTO UPLOAD */
+
+      document.getElementById("photo").addEventListener("change", function (e) {
+        const file = e.target.files[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+          alert("Please select a valid image.");
+          this.value = "";
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          alert("Image must be smaller than 5 MB.");
+          this.value = "";
+          return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function (event) {
+          document.getElementById("showPhoto").src = event.target.result;
+        };
+
+        reader.readAsDataURL(file);
+      });
+
+      /* DOWNLOAD */
+
+      async function downloadCard() {
+        if (typeof html2canvas === "undefined") {
+          alert("Download library not loaded. Check internet.");
+          return;
+        }
+
+        try {
+          generateCard();
+
+          await document.fonts.ready;
+
+          const canvas = await html2canvas(document.getElementById("idCard"), {
+            scale: 3,
+            backgroundColor: "#ffffff",
+            useCORS: true,
+          });
+
+          const link = document.createElement("a");
+
+          link.download = "JS-ID-Card.png";
+          link.href = canvas.toDataURL("image/png");
+
+          link.click();
+        } catch (error) {
+          alert("Download failed. Please try again.");
+        }
+      }
+
+      /* RESET */
+
+      function resetForm() {
+        document.querySelectorAll("input").forEach((input) => {
+          input.value = "";
+        });
+
+        document.getElementById("showPhoto").src =
+          "https://placehold.co/200x200/e8eaff/5555cc?text=PHOTO";
+
+        generateCard();
+      }
+
+      /* INITIAL CARD */
+
+      generateCard();
+    </script>
+  </body>
+</html>
